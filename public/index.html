@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kopi Cincau Craft — Racik Sendiri Kopimu!</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Bar -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-badge" aria-hidden="true">☕</div>
+        <div>
+          <h1>Kopi Cincau Craft</h1>
+          <p>Barista Mini Game • Kopi, Es Batu &amp; Cincau</p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <a href="admin.html" class="icon-btn" style="text-decoration: none;" title="Buka Dashboard Admin">
+          <span>🔐</span>
+          <span class="btn-label">Admin</span>
+        </a>
+        <button id="soundToggle" class="icon-btn" type="button" aria-label="Suara efek aktif" title="Suara Efek">
+          <span id="soundIcon">🔊</span>
+          <span class="btn-label">Suara</span>
+        </button>
+        <button id="cartOpenBtn" class="cart-pill" type="button">
+          <span>🧾 Keranjang</span>
+          <span id="cartCount" class="cart-badge">0</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Game Area -->
+    <main class="game-layout">
+      <!-- Left / Top: Interactive Drink Station -->
+      <section class="stage-card" aria-label="Meja Barista Interaktif">
+        <div class="stage-header">
+          <div class="step-pills" id="stepPills">
+            <span class="step-pill active" data-step="1">1. Gelas</span>
+            <span class="step-pill" data-step="2">2. Cincau</span>
+            <span class="step-pill" data-step="3">3. Es Batu</span>
+            <span class="step-pill" data-step="4">4. Kopi</span>
+          </div>
+          <button id="resetCupBtn" class="ghost-btn" type="button" title="Ulangi racikan gelas ini">↺ Ulangi</button>
+        </div>
+
+        <!-- Barista Counter Visual -->
+        <div class="counter-scene" id="counterScene">
+          <div class="cafe-lights" aria-hidden="true"></div>
+
+          <!-- Floating Feedback Toast -->
+          <div class="floating-toast" id="floatingToast" aria-live="polite"></div>
+
+          <!-- Separate Ice Pouch (shown when "Es Dipisah" is selected) -->
+          <div class="separate-ice-pack" id="separateIcePack" aria-hidden="true">
+            <div class="ice-bag">
+              <div class="ice-bag-label">Es Dipisah</div>
+              <div class="ice-bag-cubes" id="separateIceCubes"></div>
+            </div>
+          </div>
+
+          <!-- Interactive Cup Dropzone -->
+          <div class="cup-zone" id="cupZone">
+            <div class="cup-wrapper size-medium" id="cupWrapper" data-size="medium">
+              <!-- Pouring Coffee Stream -->
+              <div class="coffee-stream" id="coffeeStream" aria-hidden="true"></div>
+
+              <!-- Cup Rim -->
+              <div class="cup-rim"></div>
+
+              <!-- Cup Body -->
+              <div class="cup-body" id="cupBody">
+                <!-- Coffee Liquid -->
+                <div class="coffee-liquid" id="coffeeLiquid">
+                  <div class="coffee-wave"></div>
+                  <div class="coffee-crema"></div>
+                </div>
+
+                <!-- Cincau Layer (jellies inside cup) -->
+                <div class="cincau-layer" id="cincauLayer"></div>
+
+                <!-- Ice Cubes Layer (cubes inside cup) -->
+                <div class="ice-layer" id="iceLayer"></div>
+
+                <!-- Glass Highlights -->
+                <div class="cup-shine" aria-hidden="true"></div>
+                <div class="cup-condensation" id="cupCondensation" aria-hidden="true"></div>
+
+                <!-- Cup Label -->
+                <div class="cup-sticker">
+                  <span class="sticker-title">KOPI CINCAU</span>
+                  <span class="sticker-sub" id="cupSizeTag">MEDIUM • 350ml</span>
+                </div>
+              </div>
+
+              <!-- Cup Shadow -->
+              <div class="cup-shadow" aria-hidden="true"></div>
+            </div>
+
+            <!-- Interactive Hint -->
+            <p class="drop-hint" id="dropHint">Pilih ukuran gelas, lalu tambahkan bahan!</p>
+          </div>
+
+          <!-- Wooden Countertop -->
+          <div class="counter-wood" aria-hidden="true"></div>
+        </div>
+
+        <!-- Live Recipe Summary Bar -->
+        <div class="live-summary">
+          <div class="summary-chips">
+            <span class="chip" id="chipSize">🥤 Gelas: Medium</span>
+            <span class="chip" id="chipCincau">⬛ Cincau: Belum</span>
+            <span class="chip" id="chipIce">🧊 Es: Belum</span>
+            <span class="chip" id="chipCoffee">☕ Kopi: 0%</span>
+          </div>
+          <div class="price-display">
+            <span class="price-label">Harga Racikan</span>
+            <strong id="livePrice">Rp 10.000</strong>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right / Bottom: Interactive Ingredient Controls -->
+      <aside class="controls-card" aria-label="Alat & Bahan">
+        <!-- 1. Ukuran Gelas -->
+        <div class="control-block">
+          <div class="block-title">
+            <span class="num-badge">1</span>
+            <div>
+              <h2>Pilih Ukuran Gelas</h2>
+              <p>Ketuk untuk ubah ukuran gelas</p>
+            </div>
+          </div>
+          <div class="size-grid" role="group" aria-label="Ukuran Gelas">
+            <button type="button" class="size-btn" data-size="small">
+              <span class="size-icon small">🥤</span>
+              <strong>Small</strong>
+              <small>250 ml</small>
+              <span class="tag-price">Rp 8.000</span>
+            </button>
+            <button type="button" class="size-btn active" data-size="medium">
+              <span class="size-icon medium">🥤</span>
+              <strong>Medium</strong>
+              <small>350 ml</small>
+              <span class="tag-price">Rp 10.000</span>
+            </button>
+            <button type="button" class="size-btn" data-size="large">
+              <span class="size-icon large">🥤</span>
+              <strong>Large</strong>
+              <small>500 ml</small>
+              <span class="tag-price">Rp 13.000</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 2. Takaran Cincau -->
+        <div class="control-block">
+          <div class="block-title">
+            <span class="num-badge">2</span>
+            <div>
+              <h2>Takaran Cincau</h2>
+              <p>Pilih level atau ketuk sendok untuk tambah cincau</p>
+            </div>
+          </div>
+          <div class="level-grid" role="group" aria-label="Takaran Cincau">
+            <button type="button" class="level-btn" data-cincau="low">
+              <strong>Low</strong>
+              <small>Sedikit kenyal</small>
+              <span class="tag-price">Gratis</span>
+            </button>
+            <button type="button" class="level-btn" data-cincau="medium">
+              <strong>Medium</strong>
+              <small>Pas seimbang</small>
+              <span class="tag-price">+Rp 1.000</span>
+            </button>
+            <button type="button" class="level-btn" data-cincau="high">
+              <strong>High</strong>
+              <small>Penuh puas!</small>
+              <span class="tag-price">+Rp 2.000</span>
+            </button>
+          </div>
+          <button type="button" id="scoopCincauBtn" class="action-tool-btn cincau-tool" draggable="true">
+            <span class="tool-emoji">🥄⬛</span>
+            <span>Sendok Cincau (Klik / Seret ke Gelas)</span>
+          </button>
+        </div>
+
+        <!-- 3. Es Batu -->
+        <div class="control-block">
+          <div class="block-title">
+            <span class="num-badge">3</span>
+            <div>
+              <h2>Es Batu</h2>
+              <p>Masukkan ke gelas atau pisah di wadah tersendiri</p>
+            </div>
+          </div>
+          <div class="ice-grid" role="group" aria-label="Pilihan Es Batu">
+            <button type="button" class="ice-btn" data-ice="in_cup">
+              <span class="ice-emoji">🧊</span>
+              <div>
+                <strong>Taruh di Gelas</strong>
+                <small>Dingin langsung menyatu</small>
+              </div>
+            </button>
+            <button type="button" class="ice-btn" data-ice="separate">
+              <span class="ice-emoji">🥡</span>
+              <div>
+                <strong>Es Dipisah</strong>
+                <small>Kopi aman, tidak encer</small>
+              </div>
+            </button>
+          </div>
+          <button type="button" id="dropIceBtn" class="action-tool-btn ice-tool" draggable="true">
+            <span class="tool-emoji">🧊</span>
+            <span>Jatuhkan Es Batu (Klik / Seret ke Gelas)</span>
+          </button>
+        </div>
+
+        <!-- 4. Tuang Kopi -->
+        <div class="control-block">
+          <div class="block-title">
+            <span class="num-badge">4</span>
+            <div>
+              <h2>Tuang Kopi</h2>
+              <p>Tahan tombol untuk menuang kopi segar</p>
+            </div>
+          </div>
+          <div class="pour-controls">
+            <button type="button" id="pourCoffeeBtn" class="pour-btn">
+              <span class="pour-icon">☕</span>
+              <span id="pourBtnText">Tahan untuk Tuang Kopi</span>
+            </button>
+            <button type="button" id="quickFillBtn" class="quick-fill-btn" title="Isi penuh otomatis">
+              ⚡ Penuhkan
+            </button>
+          </div>
+          <div class="pour-meter" aria-hidden="true">
+            <div class="pour-meter-fill" id="pourMeterFill"></div>
+          </div>
+        </div>
+
+        <!-- Add to Cart CTA -->
+        <div class="cta-row">
+          <button type="button" id="addToCartBtn" class="primary-cta" disabled>
+            <span id="ctaText">Tuang Kopi Dulu untuk Memesan</span>
+          </button>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <!-- Cart & Checkout Drawer / Modal -->
+  <div class="modal-backdrop" id="cartModal" hidden>
+    <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="cartModalTitle">
+      <div class="modal-header">
+        <div>
+          <h2 id="cartModalTitle">🧾 Pesanan Kopi Cincau</h2>
+          <p>Periksa racikanmu lalu kirim pesanan</p>
+        </div>
+        <button type="button" id="closeCartBtn" class="close-btn" aria-label="Tutup keranjang">✕</button>
+      </div>
+
+      <div class="modal-body">
+        <div id="cartItemsList" class="cart-items"></div>
+
+        <div class="checkout-form" id="checkoutForm">
+          <div class="form-row">
+            <label for="customerName">Nama Pelanggan</label>
+            <input type="text" id="customerName" placeholder="Contoh: Budi" maxlength="40" required />
+          </div>
+          <div class="form-row">
+            <label for="customerWa">Nomor WhatsApp Pelanggan</label>
+            <input type="tel" id="customerWa" placeholder="Contoh: 081234567890" maxlength="20" required />
+            <small class="field-hint">Agar penjual bisa menghubungi atau konfirmasi pesananmu.</small>
+          </div>
+          <div class="form-row">
+            <label for="customerNote">Catatan Tambahan (Opsional)</label>
+            <input type="text" id="customerNote" placeholder="Contoh: Jangan terlalu manis / antar ke meja 2" maxlength="100" />
+          </div>
+          <p id="checkoutError" class="field-hint" style="color: #b84237; font-weight: 700;" hidden></p>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <div class="total-row">
+          <span>Total Pembayaran</span>
+          <strong id="cartTotalPrice">Rp 0</strong>
+        </div>
+        <div class="footer-actions">
+          <button type="button" id="makeAnotherBtn" class="secondary-btn">+ Racik Lagi</button>
+          <button type="button" id="sendWaBtn" class="wa-btn">✅ Kirim Pesanan</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Order Success Receipt Modal -->
+  <div class="modal-backdrop" id="receiptModal" hidden>
+    <div class="modal-panel receipt-panel" role="dialog" aria-modal="true" aria-labelledby="receiptTitle">
+      <div class="receipt-badge">✅</div>
+      <h2 id="receiptTitle">Racikan Siap Dipesan!</h2>
+      <p class="receipt-sub">Ringkasan pesanan telah disiapkan.</p>
+      <pre id="receiptText" class="receipt-box"></pre>
+      <div class="footer-actions">
+        <button type="button" id="copyReceiptBtn" class="secondary-btn">📋 Salin Teks</button>
+        <button type="button" id="closeReceiptBtn" class="primary-cta">Selesai</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
